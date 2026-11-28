@@ -1,0 +1,17 @@
+{
+  "format": "ttrek-web-app/1",
+  "package": "ttrek-web-mail-sender",
+  "summary": "Queue transactional plain-text email for private patch delivery.",
+  "mount": {
+    "command": "::ttrek::web::mail::mount",
+    "prefix": {"option": "-prefix", "default": "/mail", "allowRoot": false},
+    "docs": "docs/ttrek-web-mail-sender.md",
+    "safeInterpCommand": "email",
+    "safeInterpBinding": "instances",
+    "safeInterpTarget": "::ttrek::web::mail::email"
+  },
+  "inputs": {},
+  "router": {"engine": "tpathexp", "strict": true},
+  "routerMiddleware": [],
+  "routes": []
+}

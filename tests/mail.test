@@ -1,0 +1,57 @@
+package require tcltest
+package require ttrek-web-mail-sender
+package require tpersist 0.1.14
+package require tpersist-sqlite
+package require pure-tcl-aws-ses
+namespace import ::tcltest::test
+set ns ::ttrek::web::mail
+set db [::tpersist::db_connect_config {db_dialect sqlite sqlite_path :memory:}]
+set config {scope tests region us-east-1 from sender@example.org aws_enabled false local_ses_endpoint http://127.0.0.1:3116}
+set queue [${ns}::queue $db $config true]
+set request [${ns}::Request new]
+set services [dict create default [list $request add]]
+
+test mail-validation {only member requests can stage bounded plain-text messages} -body {
+    list [catch {${ns}::email /mail {} $services send member@example.org Title Body}] \
+        [catch {${ns}::email /mail member $services send invalid Title Body}] \
+        [catch {${ns}::email /mail member $services send member@example.org "a\nb" Body}] \
+        [${ns}::email /mail member $services send member@example.org Title Body]
+} -result {1 1 1 queued}
+
+# Exercise the real local SQL queue and private patch dispatcher with an SES test double.
+test mail-retry {a failed delivery keeps its receipt and a successful retry acknowledges once} -setup {
+    rename ::aws::ses::create ::aws::ses::original_create
+    proc ::aws::ses::create {options} {
+        set ::clientOptions $options
+        return ::mail_test_ses
+    }
+    proc mail_test_ses {operation args} {
+        if {$operation eq "destroy"} {return}
+        if {$operation ne "send_email" || $::unavailable} {error "SES unavailable"}
+        lappend ::delivered [lindex $args 0]
+    }
+    set unavailable 1
+    set delivered {}
+} -body {
+    $request submit $queue self
+    set tasks [dict create mail.deliver [list $queue dispatch]]
+    set wake [::ttrek::web::patch::event mail.deliver]
+    set first [::tjson::json_to_simple [::ttrek::web::patch::dispatch $tasks $wake {}]]
+    set jobs [dict get [::tpersist::db_execute $db [::tpersist::db_select web_patch_jobs]] rows]
+    ::tpersist::db_execute $db [::tpersist::db_values [::tpersist::db_update web_patch_jobs] {available 0}]
+    set unavailable 0
+    set second [::tjson::json_to_simple [::ttrek::web::patch::dispatch $tasks $wake {}]]
+    list [dict get $first result] [llength $jobs] [dict get $second result] [$queue drain] \
+        [dict get $clientOptions endpoint] [dict get $clientOptions aws_access_key_id] $delivered
+} -cleanup {
+    rename ::mail_test_ses {}
+    rename ::aws::ses::create {}
+    rename ::aws::ses::original_create ::aws::ses::create
+} -result {0 1 1 {N 0} http://127.0.0.1:3116 local {{from sender@example.org to member@example.org subject Title text Body}}}
+
+$request destroy
+$queue destroy
+::tpersist::db_disconnect $db
+set failed $::tcltest::numTests(Failed)
+::tcltest::cleanupTests
+exit [expr {$failed != 0}]
