@@ -1,6 +1,6 @@
 PREFIX ?= /usr/local
 TCLSH ?= tclsh9.1
-PACKAGE_DIR = $(DESTDIR)$(PREFIX)/lib/ttrek-web-mail-sender0.1.0
+PACKAGE_DIR = $(DESTDIR)$(PREFIX)/lib/ttrek-web-mail-sender0.1.1
 
 .PHONY: install
 install:

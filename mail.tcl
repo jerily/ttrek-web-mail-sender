@@ -1,5 +1,5 @@
-package require ttrek-web-patch 0.1.1
-package require ttrek-web-mail-sender::manifest 0.1.0
+package require ttrek-web-patch 0.1.2
+package require ttrek-web-mail-sender::manifest 0.1.1
 package require ttrek-web-mail-sender::handler 1.0
 namespace eval ::ttrek::web::mail {}
 
@@ -59,4 +59,4 @@ proc ::ttrek::web::mail::deliver {settings fields context} {
     try {$client send_email $body} finally {$client destroy}
     return {BOOL 1}
 }
-package provide ttrek-web-mail-sender 0.1.0
+package provide ttrek-web-mail-sender 0.1.1

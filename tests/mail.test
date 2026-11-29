@@ -12,10 +12,10 @@ set request [${ns}::Request new]
 set services [dict create default [list $request add]]
 
 test mail-validation {only member requests can stage bounded plain-text messages} -body {
-    list [catch {${ns}::email /mail {} $services send member@example.org Title Body}] \
-        [catch {${ns}::email /mail member $services send invalid Title Body}] \
-        [catch {${ns}::email /mail member $services send member@example.org "a\nb" Body}] \
-        [${ns}::email /mail member $services send member@example.org Title Body]
+    list [catch {${ns}::safe_interp_email /mail {} $services send member@example.org Title Body}] \
+        [catch {${ns}::safe_interp_email /mail member $services send invalid Title Body}] \
+        [catch {${ns}::safe_interp_email /mail member $services send member@example.org "a\nb" Body}] \
+        [${ns}::safe_interp_email /mail member $services send member@example.org Title Body]
 } -result {1 1 1 queued}
 
 # Exercise the real local SQL queue and private patch dispatcher with an SES test double.

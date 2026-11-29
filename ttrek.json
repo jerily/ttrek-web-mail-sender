@@ -1,6 +1,6 @@
 {
   "name": "ttrek-web-mail-sender",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "UNLICENSED",
   "description": "Queue plain-text application email with SQS and deliver it through SES.",
   "url": "https://github.com/jerily/ttrek-web-mail-sender",
@@ -8,7 +8,7 @@
     "TCL"
   ],
   "dependencies": {
-    "ttrek-web-patch": "^0.1.1",
+    "ttrek-web-patch": "^0.1.2",
     "pure-tcl-aws-ses": "^1.0.0"
   },
   "build": {
