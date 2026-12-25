@@ -1,0 +1,7 @@
+{
+  "entries": [
+    {"key": "email_requires_a_writable_member_request", "translations": {"en": "Email requires a writable member request."}},
+    {"key": "expected_email_send_recipient_subject_text", "translations": {"en": "Expected email send recipient subject text."}},
+    {"key": "sign_in_to_send_email", "translations": {"en": "Sign in to send email."}}
+  ]
+}
